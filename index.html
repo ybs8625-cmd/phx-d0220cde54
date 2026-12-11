@@ -34,6 +34,14 @@
   .pick button:active { background: #eaf1ff; border-color: #2f6fed; }
   @media (max-width: 340px) { .pick { grid-template-columns: 1fr; } }
 
+  /* 첫 화면: 이 페이지 접속 QR */
+  .siteqr { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5e5ea; text-align: center; }
+  .siteqr-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+  .siteqr img { display: block; width: 180px; height: 180px; max-width: 100%; margin: 0 auto 10px; padding: 6px;
+                background: #fff; border: 1px solid #dcdce0; border-radius: 10px; image-rendering: pixelated; }
+  .siteqr .hint { margin-top: 0; }
+  .siteqr-url { display: inline-block; max-width: 100%; margin-top: 6px; font-size: 14px; word-break: break-all; user-select: all; -webkit-user-select: all; }
+
   .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .badge { font-size: 17px; font-weight: 700; background: #eaf1ff; color: #1a4fc4; border-radius: 999px; padding: 6px 14px; }
   .relink { background: none; border: 0; color: #2f6fed; font-size: 15px; text-decoration: underline; padding: 8px 4px; cursor: pointer; }
@@ -94,6 +102,12 @@
     <div class="pick">
       <button type="button" id="pickIos"><span class="ico" aria-hidden="true">📱</span>아이폰<span class="sub">Safari + Userscripts</span></button>
       <button type="button" id="pickAndroid"><span class="ico" aria-hidden="true">🤖</span>갤럭시<span class="sub">Firefox + Tampermonkey</span></button>
+    </div>
+    <div class="siteqr" id="siteQr">
+      <div class="siteqr-title">📷 이 페이지 접속 QR</div>
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAewAAAHsAQAAAAA4UaPNAAAC/ElEQVR4nO2dUW7sIAxFr5/6Dzvo/pfVHZgVuB8GDJlU1ai8zKBcPiqScORE8ljGNq4Y/jDKv7/QAHHixIkTJ06cOHHixBfg0kcGikiOFX4z/vZl66QTJ/4CPJkPv7IvAZryJ/MFj8ve5eWJE39ifPSZAEgKQJIJIEl9YkVQBEVsXrZCOnHi1+Mfp3etZAAGGCDJULIBEqq+Sjpx4tfj5zqPZFLEp+a2veT/IJ048evx0PmT5JS7Ov4omZws2/rbid8bLzUe41d96+oTyaiBmnnZu7w8ceJPjGrnJ+s97FjR9rDW3Pul0okTfxkesfcMUwBAEbSgZQ9OzsH5ZdKJE38VbmamNQjvd1y9e04KqL8I5qSIb4uj55iqeU/DfFyQrP4W2sTMTLf+duJ3xyXDzOxLasoVMIUpJocH1edZLp048atwNJPdCgzczjd7jmRd202rY+9PaeeJ74lPOSkDbI7YRB625FaKkIf81NbfTvyeeLPzGkbebXu3/DHRR2rrbyd+Tzz2sEArm9T2SJsbo6HzPbBDnSe+J/4Qt+kRS59rOPy+pe3RG+o88T3xYx7WWhWxX3Yf3ista2nxMunEiV+PD/68jxRpqdG3mdx++vPEN8aHlFO7PEQsh1NRbdCfJ74xPrnroeqYXXdFmH3G54nvjYed71o9+jbolh9DWUKizhPfF590fqw6GI97T4Vn9OeJ743PJWSKCEjqkKUC4qlR54lvjR/3sMfiSY3MVCAK+jbEt8UjPt91WnAonoQktSKtE0jtAbJCOnHi1+NV50PFk1rJvZVNP/3tC2q7j6hD2/rbid8bH3as8mnewa9eZqBVJpgCRQY/5z1enjjxJ8ZJHzN3bKptT+ZHwg8dbxZJJ078PfAejfRzUp8Rz/HNbLT+eMOXJ078l/FT7z7x9mWStB4b6fVmvmCNdOLEr8dP+piNlZPW7yRtx6Z0nXTixK/H5zMjmI/EDvXz/mh0chifJ74nLvb7mp8H/4caceLEiRMnTpw4ceKvxL8BQYWSoy/zBtQAAAAASUVORK5CYII=" width="180" height="180" alt="이 페이지 주소 QR 코드">
+      <div class="hint">다른 폰에서 찍으면 바로 열려요</div>
+      <div class="siteqr-url">https://ybs8625-cmd.github.io/phx-d0220cde54/</div>
     </div>
   </div>
 
