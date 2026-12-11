@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>휘닉스 시즌패스 스크립트 만들기</title>
 <style>
   * { box-sizing: border-box; }
@@ -55,6 +58,9 @@
   .auth button .ico { font-size: 28px; line-height: 1; }
   .auth button .sub { font-size: 13px; font-weight: 500; color: #6b6b70; }
   .auth button.on { border-color: #2f6fed; background: #eaf1ff; color: #1a4fc4; }
+  .btn-wipe { background: #fff; color: #c62828; border: 2px solid #c62828 !important; }
+  .btn-clip { background: #e8e9ee; color: #1d1d1f; }
+  .privacy-hint { background: #fff4e5; color: #8a4b00; border-radius: 10px; padding: 8px 10px; font-size: 14px; margin-top: 8px; }
   .switch { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; font-weight: 600; }
   .switch input { width: 28px; height: 28px; }
   button.primary { width: 100%; margin-top: 18px; padding: 16px; font-size: 19px; font-weight: 700; color: #fff; background: #2f6fed; border: 0; border-radius: 12px; cursor: pointer; }
@@ -119,33 +125,33 @@
       <div class="note">🔒 입력한 정보는 이 기기 브라우저 안에서만 처리되고 어디에도 전송·저장되지 않아요.</div>
       <div class="warn">⚠️ 비밀번호를 5번 틀리면 계정이 잠기니 정확히 입력하세요.</div>
 
-      <form id="form" autocomplete="off" novalidate>
+      <div id="form" role="group" aria-label="내 정보 입력" autocomplete="off">
         <label class="f" for="id">아이디</label>
-        <input type="text" id="id" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+        <input type="text" id="id" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
         <div class="err" id="id_err">아이디를 입력하세요.</div>
 
         <label class="f" for="pw">비밀번호</label>
         <div class="pwrow">
-          <input type="password" id="pw" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+          <input type="password" id="pw" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-form-type="other">
           <button type="button" class="small" id="pwToggle" aria-pressed="false">보기</button>
         </div>
         <div class="err" id="pw_err">비밀번호를 입력하세요.</div>
 
         <label class="f" for="name">이름</label>
-        <input type="text" id="name" autocomplete="off">
+        <input type="text" id="name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other">
         <div class="err" id="name_err">이름을 입력하세요.</div>
 
         <label class="f" for="phone">휴대폰번호</label>
-        <input type="tel" id="phone" inputmode="tel" placeholder="010-1234-5678" autocomplete="off">
+        <input type="tel" id="phone" inputmode="tel" placeholder="010-1234-5678" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
         <div class="err" id="phone_err">휴대폰번호를 확인하세요. (예: 010-1234-5678)</div>
 
         <label class="f" for="birth">생년월일 + 성별숫자</label>
-        <input type="text" id="birth" inputmode="numeric" placeholder="900101-1" maxlength="8" autocomplete="off">
+        <input type="text" id="birth" inputmode="numeric" placeholder="900101-1" maxlength="8" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
         <div class="hint">주민번호 앞 6자리 - 뒤 1자리 (예: 900101-1)</div>
         <div class="err" id="birth_err">형식에 맞게 입력하세요: 숫자 6자리-숫자 1자리 (예: 900101-1)</div>
 
         <label class="f" for="carrier">통신사</label>
-        <select id="carrier">
+        <select id="carrier" autocomplete="off">
           <option value="">선택하세요</option>
           <option value="1">SKT</option>
           <option value="2">KT</option>
@@ -162,8 +168,8 @@
           <button type="button" id="authSms" role="radio" aria-checked="false" data-auth="2"><span class="ico" aria-hidden="true">✉️</span>문자(SMS) 인증<span class="sub">인증번호 문자로 받기</span></button>
         </div>
 
-        <button type="submit" class="primary">스크립트 만들기</button>
-      </form>
+        <button type="button" class="primary" id="makeBtn">스크립트 만들기</button>
+      </div>
     </div>
 
     <!-- ③ 설치 -->
@@ -179,10 +185,15 @@
       </div>
 
       <h3>만들어진 스크립트 (phoenix.user.js)</h3>
-      <textarea class="code" id="code" readonly spellcheck="false" autocapitalize="off"></textarea>
+      <textarea class="code" id="code" readonly spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
       <button type="button" class="big btn-copy" id="copyCode">📋 전체 복사</button>
       <div class="msg" id="codeMsg"></div>
       <div class="hint" id="copyHint"></div>
+      <div id="clipArea" hidden>
+        <div class="privacy-hint">붙여넣기 끝나면 클립보드에 다른 걸 복사해 두세요 (비밀번호가 들어 있어요).</div>
+        <button type="button" class="big btn-clip" id="clearClip">클립보드 비우기</button>
+        <div class="msg" id="clipMsg"></div>
+      </div>
 
       <h3 id="urlLabel">열 주소</h3>
       <div class="urlbox" id="urlText"></div>
@@ -208,6 +219,11 @@
           <li>저장해요.</li>
           <li>위 주소를 Firefox로 열어요. (원하면 설정에서 측면 버튼 두 번 누르기를 Firefox 실행으로 바꿀 수 있어요.)</li>
         </ol>
+      </div>
+
+      <div id="wipeArea" hidden>
+        <button type="button" class="big btn-wipe" id="wipeBtn">🧹 내 정보 지우기</button>
+        <div class="hint">입력한 정보와 만들어진 코드를 이 화면에서 모두 지우고 처음 화면으로 돌아가요. 설치가 끝난 뒤 눌러 주세요.</div>
       </div>
     </div>
   </div>
@@ -358,9 +374,9 @@ function normalizeBirth(s) {
     } catch (e) { $("share").hidden = true; }
   }
 
-  $("form").addEventListener("submit", (e) => {
-    e.preventDefault();
+  function makeScript() {
     const v = readForm();
+    let pw = v ? v.pw : "";
     if (!v) return;
     try {
       lastCode = generateScript(v);
@@ -369,8 +385,61 @@ function normalizeBirth(s) {
       return;
     }
     lastAuth = v.auth;
+    // 만든 뒤에는 비밀번호 입력칸과 임시 변수에서 비밀번호를 바로 지움 (코드 안에만 들어 있음)
+    $("pw").value = "";
+    pw = ""; v.pw = "";
     showResult();
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("makeBtn").addEventListener("click", makeScript);
+  // form 요소가 없으므로 Enter 키로 만들기
+  ["id", "pw", "name", "phone", "birth"].forEach((fid) => {
+    $(fid).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); makeScript(); } });
+  });
+
+  // ===== 개인정보 지우기 =====
+  const INPUT_IDS = ["id", "pw", "name", "phone", "birth"];
+  function clearInputs() {
+    INPUT_IDS.forEach((fid) => { const el = $(fid); el.value = ""; el.defaultValue = ""; el.classList.remove("bad"); $(fid + "_err").style.display = "none"; });
+    $("carrier").value = ""; $("carrier").classList.remove("bad"); $("carrier_err").style.display = "none";
+    $("pw").type = "password"; $("pwToggle").textContent = "보기"; $("pwToggle").setAttribute("aria-pressed", "false");
+  }
+  function clearGenerated() {
+    lastCode = "";
+    $("code").value = ""; $("code").textContent = "";
+    $("result").hidden = true;
+    $("wipeArea").hidden = true;
+    $("clipArea").hidden = true;
+    ["urlMsg", "dlMsg", "codeMsg", "clipMsg"].forEach((m) => ($(m).textContent = ""));
+  }
+  function resetAll() {
+    clearInputs();
+    clearGenerated();
+    platform = ""; lastAuth = "1";
+    setAuth("1");
+    $("flow").hidden = true;
+    $("pickScreen").hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function finishedUsing() { if (lastCode) $("wipeArea").hidden = false; }
+
+  $("wipeBtn").addEventListener("click", resetAll);
+  // 페이지를 떠날 때(뒤로/앞으로 가기 캐시에 들어가기 전 포함) 모두 지움
+  window.addEventListener("pagehide", () => { clearInputs(); clearGenerated(); });
+  // 뒤로/앞으로 가기 캐시에서 되살아나면 지우고 첫 화면으로
+  window.addEventListener("pageshow", (e) => { if (e.persisted) resetAll(); else clearInputs(); });
+  // 새로고침 때 브라우저가 입력값을 되살리는 경우 대비: 처음 열 때 비움 (만들어진 코드는 아직 없음)
+  clearInputs();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", clearInputs, { once: true });
+  window.addEventListener("load", () => { if (!lastCode) clearInputs(); });
+  setTimeout(() => { if (!lastCode) clearInputs(); }, 300);
+
+  $("clearClip").addEventListener("click", async () => {
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(" "); ok = true; }
+    } catch (e) { ok = false; }
+    $("clipMsg").textContent = ok ? "클립보드를 비웠어요 ✅" : "자동으로 비우지 못했어요. 다른 글자를 복사해 두면 덮어써져요.";
   });
 
   $("download").addEventListener("click", () => {
@@ -385,6 +454,7 @@ function normalizeBirth(s) {
     a.click();
     setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000);
     $("dlMsg").textContent = "다운로드했어요. 파일 앱의 '다운로드' 폴더를 확인하세요.";
+    finishedUsing();
   });
 
   $("share").addEventListener("click", async () => {
@@ -392,6 +462,7 @@ function normalizeBirth(s) {
     try {
       const f = new File([lastCode], FILE_NAME, { type: "text/javascript" });
       await navigator.share({ files: [f], title: FILE_NAME });
+      finishedUsing();
     } catch (e) { /* 사용자가 취소한 경우 등 */ }
   });
 
@@ -424,7 +495,11 @@ function normalizeBirth(s) {
     if (!ok && ta) { ta.focus(); ta.select(); }
   }
 
-  $("copyCode").addEventListener("click", () => copyText($("code").value, $("codeMsg"), $("code")));
+  $("copyCode").addEventListener("click", async () => {
+    await copyText($("code").value, $("codeMsg"), $("code"));
+    if (lastCode) $("clipArea").hidden = false;
+    finishedUsing();
+  });
   $("copyUrl").addEventListener("click", () => copyText(QR_URL, $("urlMsg"), null));
 
   // 입력값과 기기 선택은 저장하지 않음 (localStorage/sessionStorage/쿠키 사용 안 함)
