@@ -42,6 +42,12 @@
   .siteqr .hint { margin-top: 0; }
   .sms-note { background: #eaf4ff; color: #0b4a8b; border-radius: 10px; padding: 8px 10px; margin: 14px 0 0; }
 
+  /* 갤럭시: 설치 방식 선택 / APK 설치 */
+  .apk-meta { text-align: center; font-size: 14px; color: #6b6b70; margin-top: 8px; }
+  .btn-apk { background: #1a7f37; color: #fff; }
+  .method .pick button { min-height: 150px; font-size: 20px; }
+  .method .pick button .ico { font-size: 52px; }
+
   /* 첫 화면: 비밀번호 4자리 확인 */
   .pinbox { text-align: center; padding: 6px 0 4px; }
   .pin-title { font-size: 21px; font-weight: 700; margin: 8px 0 14px; }
@@ -135,11 +141,53 @@
     </div>
   </div>
 
+  <!-- 갤럭시: 설치 방식 선택 -->
+  <div id="methodScreen" hidden>
+    <div class="topbar">
+      <span class="badge">🤖 갤럭시</span>
+      <button type="button" class="relink" id="methodReselect">↩ 기기 다시 선택</button>
+    </div>
+    <div class="card method">
+      <div class="pick-title">어떻게 설치할까요?</div>
+      <div class="pick">
+        <button type="button" id="methodApk"><span class="ico" aria-hidden="true">📦</span>앱으로 설치 (APK)<span class="sub">휘닉스QR 앱 하나로 끝</span></button>
+        <button type="button" id="methodScript"><span class="ico" aria-hidden="true">🧩</span>스크립트로 설치 (파이어폭스)<span class="sub">Firefox + Tampermonkey</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 갤럭시: APK 앱 설치 -->
+  <div id="apkFlow" hidden>
+    <div class="topbar">
+      <span class="badge">🤖 갤럭시 · 📦 앱(APK)</span>
+      <button type="button" class="relink" id="apkBack">↩ 설치 방식 다시 선택</button>
+    </div>
+    <div class="card">
+      <h2 class="step"><span class="num">1</span>휘닉스QR 앱 받기</h2>
+      <a class="big btn-apk" id="apkLink" href="phoenix-qr.apk?v=1.0.0" download="phoenix-qr.apk">⬇️ 휘닉스QR 앱 받기 (APK)</a>
+      <div class="apk-meta">버전 1.0.0 · 약 2.2 MB</div>
+    </div>
+    <div class="card">
+      <h2 class="step"><span class="num">2</span>설치하고 설정하기</h2>
+      <ol>
+        <li>받은 파일을 열어요. (알림 또는 <b>내 파일 → 다운로드</b>)</li>
+        <li><b>알 수 없는 앱 설치</b>를 허용해요.</li>
+        <li>Play 프로텍트 경고가 나오면 <b>무시하고 설치</b>를 눌러요.</li>
+        <li>앱을 처음 켜면 <b>설정</b>에서 아이디·비밀번호·통신사·인증 방식을 입력하고 저장해요. → 바로 QR 페이지가 열려요.</li>
+      </ol>
+      <div class="note" style="margin-top:10px">🔒 정보는 폰 안에만 암호화돼 저장돼요.</div>
+    </div>
+  </div>
+
   <!-- 기기 선택 후 -->
   <div id="flow" hidden>
     <div class="topbar">
       <span class="badge" id="deviceBadge"></span>
       <button type="button" class="relink" id="reselect">↩ 기기 다시 선택</button>
+    </div>
+    <div class="topbar" id="methodBackBar" hidden>
+      <span></span>
+      <button type="button" class="relink" id="methodBack">↩ 설치 방식 다시 선택</button>
     </div>
 
     <!-- ① 필요한 앱 설치 -->
@@ -336,9 +384,40 @@ function normalizeBirth(s) {
     $("deviceBadge").textContent = ios ? "📱 아이폰" : "🤖 갤럭시";
     $("appsIos").hidden = !ios;
     $("appsAndroid").hidden = ios;
+    $("methodBackBar").hidden = ios;   // 갤럭시(스크립트)에서만 '설치 방식 다시 선택'
     if (lastCode) showResult();
     window.scrollTo(0, 0);
   }
+  // ===== 갤럭시: 설치 방식 선택 (앱 APK / 스크립트) =====
+  function showMethodScreen() {
+    platform = "android";
+    $("pickScreen").hidden = true;
+    $("flow").hidden = true;
+    $("apkFlow").hidden = true;
+    $("methodScreen").hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function chooseAndroidMethod(m) {
+    $("methodScreen").hidden = true;
+    if (m === "apk") {
+      platform = "android";
+      $("flow").hidden = true;
+      $("apkFlow").hidden = false;
+      window.scrollTo(0, 0);
+    } else {
+      $("apkFlow").hidden = true;
+      chooseDevice("android");
+    }
+  }
+  $("methodApk").addEventListener("click", () => chooseAndroidMethod("apk"));
+  $("methodScript").addEventListener("click", () => chooseAndroidMethod("script"));
+  $("apkBack").addEventListener("click", showMethodScreen);
+  $("methodBack").addEventListener("click", showMethodScreen);
+  $("methodReselect").addEventListener("click", () => {
+    $("methodScreen").hidden = true;
+    $("pickScreen").hidden = false;
+    window.scrollTo(0, 0);
+  });
   // ===== 비밀번호 4자리 확인 (저장하지 않음, 메모리에만) =====
   let pendingDevice = "";
   let unlocked = false;   // 이 페이지를 연 동안만 유지
@@ -360,7 +439,7 @@ function normalizeBirth(s) {
     try { $("pin").focus({ preventScroll: true }); } catch (e) { $("pin").focus(); }
   }
   function requestDevice(p) {
-    if (unlocked) { hidePinGate(); chooseDevice(p); } else showPinGate(p);
+    if (unlocked) { hidePinGate(); if (p === "android") showMethodScreen(); else chooseDevice(p); } else showPinGate(p);
   }
   async function sha256Hex(text) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -385,7 +464,8 @@ function normalizeBirth(s) {
     unlocked = true;
     const p = pendingDevice;
     hidePinGate();
-    if (p) chooseDevice(p);
+    if (p === "android") showMethodScreen();
+    else if (p) chooseDevice(p);
   }
   $("pin").addEventListener("input", () => {
     const el = $("pin");
@@ -403,6 +483,8 @@ function normalizeBirth(s) {
   $("pickAndroid").addEventListener("click", () => requestDevice("android"));
   $("reselect").addEventListener("click", () => {
     $("flow").hidden = true;
+    $("apkFlow").hidden = true;
+    $("methodScreen").hidden = true;
     hidePinGate();
     $("pickScreen").hidden = false;
     window.scrollTo(0, 0);
@@ -534,6 +616,8 @@ function normalizeBirth(s) {
     platform = ""; lastAuth = "1";
     setAuth("1");
     $("flow").hidden = true;
+    $("apkFlow").hidden = true;
+    $("methodScreen").hidden = true;
     hidePinGate();
     unlocked = false;
     $("pickScreen").hidden = false;
