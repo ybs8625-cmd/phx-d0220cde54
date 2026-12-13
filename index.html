@@ -40,6 +40,8 @@
   .siteqr img { display: block; width: 180px; height: 180px; max-width: 100%; margin: 0 auto 10px; padding: 6px;
                 background: #fff; border: 1px solid #dcdce0; border-radius: 10px; image-rendering: pixelated; }
   .siteqr .hint { margin-top: 0; }
+  .sms-note { background: #eaf4ff; color: #0b4a8b; border-radius: 10px; padding: 8px 10px; margin: 14px 0 0; }
+
   /* 첫 화면: 비밀번호 4자리 확인 */
   .pinbox { text-align: center; padding: 6px 0 4px; }
   .pin-title { font-size: 21px; font-weight: 700; margin: 8px 0 14px; }
@@ -162,9 +164,9 @@
       <div class="warn">⚠️ 비밀번호를 5번 틀리면 계정이 잠기니 정확히 입력하세요.</div>
 
       <div id="form" role="group" aria-label="내 정보 입력" autocomplete="off">
-        <label class="f" for="id">아이디</label>
+        <label class="f" for="id">휘닉스 아이디</label>
         <input type="text" id="id" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-        <div class="err" id="id_err">아이디를 입력하세요.</div>
+        <div class="err" id="id_err">휘닉스 아이디를 입력하세요.</div>
 
         <label class="f" for="pw">비밀번호</label>
         <div class="pwrow">
@@ -173,18 +175,11 @@
         </div>
         <div class="err" id="pw_err">비밀번호를 입력하세요.</div>
 
-        <label class="f" for="name">이름</label>
-        <input type="text" id="name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other">
-        <div class="err" id="name_err">이름을 입력하세요.</div>
-
-        <label class="f" for="phone">휴대폰번호</label>
-        <input type="tel" id="phone" inputmode="tel" placeholder="010-1234-5678" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-        <div class="err" id="phone_err">휴대폰번호를 확인하세요. (예: 010-1234-5678)</div>
-
-        <label class="f" for="birth">생년월일 + 성별숫자</label>
-        <input type="text" id="birth" inputmode="numeric" placeholder="900101-1" maxlength="8" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
-        <div class="hint">주민번호 앞 6자리 - 뒤 1자리 (예: 900101-1)</div>
-        <div class="err" id="birth_err">형식에 맞게 입력하세요: 숫자 6자리-숫자 1자리 (예: 900101-1)</div>
+        <label class="f" id="authLabel">인증 방식</label>
+        <div class="auth" id="auth" role="radiogroup" aria-labelledby="authLabel">
+          <button type="button" id="authPass" role="radio" aria-checked="true" class="on" data-auth="1"><span class="ico" aria-hidden="true">📲</span>PASS 앱 인증<span class="sub">기본</span></button>
+          <button type="button" id="authSms" role="radio" aria-checked="false" data-auth="2"><span class="ico" aria-hidden="true">✉️</span>문자(SMS) 인증<span class="sub">인증번호 문자로 받기</span></button>
+        </div>
 
         <label class="f" for="carrier">통신사</label>
         <select id="carrier" autocomplete="off">
@@ -198,10 +193,21 @@
         </select>
         <div class="err" id="carrier_err">통신사를 선택하세요.</div>
 
-        <label class="f" id="authLabel">인증 방식</label>
-        <div class="auth" id="auth" role="radiogroup" aria-labelledby="authLabel">
-          <button type="button" id="authPass" role="radio" aria-checked="true" class="on" data-auth="1"><span class="ico" aria-hidden="true">📲</span>PASS 앱 인증<span class="sub">기본</span></button>
-          <button type="button" id="authSms" role="radio" aria-checked="false" data-auth="2"><span class="ico" aria-hidden="true">✉️</span>문자(SMS) 인증<span class="sub">인증번호 문자로 받기</span></button>
+        <!-- 문자(SMS) 인증일 때만 보이는 개인정보 입력칸 -->
+        <div id="smsFields" hidden>
+          <div class="hint sms-note">문자 인증은 이름·휴대폰·생년월일이 필요해요</div>
+        <label class="f" for="name">이름</label>
+        <input type="text" id="name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other">
+        <div class="err" id="name_err">이름을 입력하세요.</div>
+
+        <label class="f" for="phone">휴대폰번호</label>
+        <input type="tel" id="phone" inputmode="tel" placeholder="010-1234-5678" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
+        <div class="err" id="phone_err">휴대폰번호를 확인하세요. (예: 010-1234-5678)</div>
+
+        <label class="f" for="birth">생년월일 + 성별숫자</label>
+        <input type="text" id="birth" inputmode="numeric" placeholder="900101-1" maxlength="8" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
+        <div class="hint">주민번호 앞 6자리 - 뒤 1자리 (예: 900101-1)</div>
+        <div class="err" id="birth_err">형식에 맞게 입력하세요: 숫자 6자리-숫자 1자리 (예: 900101-1)</div>
         </div>
 
         <button type="button" class="primary" id="makeBtn">스크립트 만들기</button>
@@ -291,9 +297,11 @@ function generateScript(v) {
   // 템플릿의 "__PHX_X__" (따옴표 포함) 자리를 따옴표까지 포함한 안전한 문자열 리터럴로 바꿈
   put('"__PHX_ID__"', jsString(v.id));
   put('"__PHX_PW__"', jsString(v.pw));
-  put('"__PHX_NAME__"', jsString(v.name));
-  put('"__PHX_PHONE__"', jsString(v.phone));
-  put('"__PHX_BIRTH__"', jsString(v.birth));
+  // PASS 앱 인증은 이름·휴대폰·생년월일을 쓰지 않으므로 항상 빈 문자열로 넣음 (전에 입력한 값이 남지 않게)
+  const sms = Number(v.auth === undefined ? 1 : v.auth) === 2;
+  put('"__PHX_NAME__"', jsString(sms ? v.name : ""));
+  put('"__PHX_PHONE__"', jsString(sms ? v.phone : ""));
+  put('"__PHX_BIRTH__"', jsString(sms ? v.birth : ""));
   const carrier = Number(v.carrier);
   if (!(carrier >= 1 && carrier <= 6 && Number.isInteger(carrier))) throw new Error("bad carrier");
   put("__PHX_CARRIER__", String(carrier));
@@ -408,12 +416,20 @@ function normalizeBirth(s) {
     $("pwToggle").setAttribute("aria-pressed", String(show));
   });
 
+  const SMS_ONLY_IDS = ["name", "phone", "birth"];
+  function clearSmsFields() {
+    SMS_ONLY_IDS.forEach((fid) => { const el = $(fid); el.value = ""; el.defaultValue = ""; el.classList.remove("bad"); $(fid + "_err").style.display = "none"; });
+  }
   function setAuth(a) {
     authMethod = a;
     for (const [id, val] of [["authPass", "1"], ["authSms", "2"]]) {
       $(id).classList.toggle("on", a === val);
       $(id).setAttribute("aria-checked", String(a === val));
     }
+    // 문자(SMS) 인증일 때만 이름·휴대폰·생년월일 입력칸을 보여줌. PASS로 바꾸면 숨기고 입력값을 지움
+    const sms = a === "2";
+    if (!sms) clearSmsFields();
+    $("smsFields").hidden = !sms;
   }
   $("authPass").addEventListener("click", () => setAuth("1"));
   $("authSms").addEventListener("click", () => setAuth("2"));
@@ -441,13 +457,17 @@ function normalizeBirth(s) {
     const check = (fid, good) => { if (!setErr(fid, !good)) { ok = false; if (!first) first = fid; } };
     check("id", id.length > 0);
     check("pw", pw.length > 0);
-    check("name", name.length > 0);
-    check("phone", /^[\d\s-]+$/.test(phone) && phoneDigits.length >= 10 && phoneDigits.length <= 11);
-    check("birth", !!birth);
+    const sms = authMethod === "2";
+    if (sms) {
+      check("name", name.length > 0);
+      check("phone", /^[\d\s-]+$/.test(phone) && phoneDigits.length >= 10 && phoneDigits.length <= 11);
+      check("birth", !!birth);
+    }
     check("carrier", carrier !== "");
     if (!platform) ok = false;
     if (!ok) { if (first) $(first).focus(); return null; }
-    return { id, pw, name, phone, birth, carrier, auth: authMethod };
+    return sms ? { id, pw, name, phone, birth, carrier, auth: authMethod }
+               : { id, pw, name: "", phone: "", birth: "", carrier, auth: authMethod };
   }
 
   function showResult() {
