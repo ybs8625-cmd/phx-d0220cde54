@@ -73,6 +73,8 @@
   input[type=text], input[type=password], input[type=tel], select {
     width: 100%; font-size: 18px; padding: 13px 12px; border: 1px solid #c9c9ce; border-radius: 10px; background: #fff; color: #1d1d1f; }
   input:focus, select:focus, textarea:focus { outline: 2px solid #2f6fed; outline-offset: 1px; }
+  .loginlink { text-align: right; margin: 6px 0 2px; }
+  .loginlink a { font-size: 14px; color: #0b63ce; text-decoration: underline; }
   .pwrow { display: flex; gap: 8px; }
   .pwrow input { flex: 1; min-width: 0; }
   .small { font-size: 15px; padding: 0 14px; border: 1px solid #c9c9ce; border-radius: 10px; background: #f0f1f4; color: #1d1d1f; white-space: nowrap; }
@@ -159,7 +161,6 @@
     <div class="card">
       <h2 class="step"><span class="num" id="formNum">2</span>내 정보 입력</h2>
       <div class="note">🔒 입력한 정보는 이 기기 브라우저 안에서만 처리되고 어디에도 전송·저장되지 않아요.</div>
-      <div class="warn">⚠️ 비밀번호를 5번 틀리면 계정이 잠기니 정확히 입력하세요.</div>
 
       <div id="form" role="group" aria-label="내 정보 입력" autocomplete="off">
         <label class="f" for="id">휘닉스 아이디</label>
@@ -167,11 +168,9 @@
         <div class="err" id="id_err">휘닉스 아이디를 입력하세요.</div>
 
         <label class="f" for="pw">비밀번호</label>
-        <div class="pwrow">
-          <input type="password" id="pw" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-form-type="other">
-          <button type="button" class="small" id="pwToggle" aria-pressed="false">보기</button>
-        </div>
+        <input type="password" id="pw" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-form-type="other">
         <div class="err" id="pw_err">비밀번호를 입력하세요.</div>
+        <div class="loginlink"><a href="https://phoenixhnr.co.kr/m/page/login" target="_blank" rel="noopener noreferrer">아이디·비번 확인하러 가기 ↗</a></div>
 
         <label class="f" id="authLabel">인증 방식</label>
         <div class="auth" id="auth" role="radiogroup" aria-labelledby="authLabel">
@@ -487,22 +486,39 @@ function normalizeBirth(s) {
   return m ? m[1] + "-" + m[2] : null;
 }
 
-// 휴대폰번호 자동 하이픈: 01012345678 → 010-1234-5678 (010은 3-4-4, 011/016/017/018/019는 10자리 3-3-4 · 11자리 3-4-4, 02는 2-3-4/2-4-4)
-function formatPhone(raw) {
+// 휴대폰번호 자동 하이픈: 묶음이 끝나는 즉시 하이픈을 넣어요. 010 → "010-", 0101234 → "010-1234-", 01012345678 → "010-1234-5678"
+// (010은 3-4-4, 011/016/017/018/019는 10자리 3-3-4 · 11자리 3-4-4, 02는 2-3-4/2-4-4). deleting=지우는 중이면 끝의 하이픈을 붙이지 않음
+function formatPhone(raw, deleting) {
   let d = String(raw || "").replace(/\D/g, "");
   const seoul = d.startsWith("02");
   d = d.slice(0, seoul ? 10 : 11);
   const n = d.length;
+  const tail = (s, more) => (more && !deleting ? s + "-" : s);
+  const join = (parts) => parts.filter((p) => p !== "").join("-");
   if (seoul) {
-    if (n <= 2) return d;
-    if (n <= 5) return d.slice(0, 2) + "-" + d.slice(2);
-    if (n <= 9) return d.slice(0, 2) + "-" + d.slice(2, 5) + "-" + d.slice(5);
-    return d.slice(0, 2) + "-" + d.slice(2, 6) + "-" + d.slice(6);
+    if (n <= 2) return tail(d, n === 2);
+    if (n <= 5) return join([d.slice(0, 2), d.slice(2)]);
+    if (n <= 9) return tail(join([d.slice(0, 2), d.slice(2, 5), d.slice(5)]), n === 5);
+    return join([d.slice(0, 2), d.slice(2, 6), d.slice(6)]);
   }
-  if (n <= 3) return d;
-  if (n <= 6) return d.slice(0, 3) + "-" + d.slice(3);
-  if (d.startsWith("010") || n === 11) return n <= 7 ? d.slice(0, 3) + "-" + d.slice(3) : d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
-  return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+  if (n <= 3) return tail(d, n === 3);
+  if (d.startsWith("010")) {
+    if (n <= 7) return tail(join([d.slice(0, 3), d.slice(3)]), n === 7);
+    return join([d.slice(0, 3), d.slice(3, 7), d.slice(7)]);
+  }
+  // 011/016/017/018/019 등: 가운데 3자리 뒤 하이픈, 11번째 숫자가 오면 가운데 4자리로 바꿈
+  if (n <= 6) return tail(join([d.slice(0, 3), d.slice(3)]), n === 6);
+  if (n <= 10) return tail(join([d.slice(0, 3), d.slice(3, 6), d.slice(6)]), false);
+  return join([d.slice(0, 3), d.slice(3, 7), d.slice(7)]);
+}
+// 백스페이스로 하이픈만 지워진 경우: 하이픈 앞 숫자까지 같이 지워서 하이픈이 곧바로 다시 붙으며 멈추는 일이 없게 함
+function dropDigitBeforeDeletedHyphen(prev, cur, caret) {
+  const cnt = (s) => (s.match(/-/g) || []).length;
+  if (cur.replace(/\D/g, "") !== prev.replace(/\D/g, "") || cnt(cur) >= cnt(prev)) return null;
+  let i = Math.min(caret, cur.length) - 1;
+  while (i >= 0 && !/\d/.test(cur[i])) i--;
+  if (i < 0) return null;
+  return { value: cur.slice(0, i) + cur.slice(i + 1), caret: i };
 }
 // 생년월일: 숫자 6자리 + 자동 하이픈 + 숫자 1자리(성별/세기)까지만. deleting=지우는 중이면 6자리 뒤 하이픈을 다시 붙이지 않음
 function formatBirth(raw, deleting) {
@@ -537,6 +553,7 @@ function apkConfig(v) {
     $("flow").hidden = false;
     $("deviceBadge").textContent = ios ? "📱 아이폰" : "🤖 갤럭시";
     $("appsCard").hidden = !ios;
+    $("appsIos").hidden = !ios;
     $("formNum").textContent = ios ? "2" : "1";
     $("makeBtn").textContent = ios ? "스크립트 만들기" : "📦 내 휘닉스QR 앱 받기";
     if (lastCode || lastApk) showResult();
@@ -611,13 +628,6 @@ function apkConfig(v) {
     window.scrollTo(0, 0);
   });
 
-  $("pwToggle").addEventListener("click", () => {
-    const pw = $("pw");
-    const show = pw.type === "password";
-    pw.type = show ? "text" : "password";
-    $("pwToggle").textContent = show ? "숨기기" : "보기";
-    $("pwToggle").setAttribute("aria-pressed", String(show));
-  });
 
   const SMS_ONLY_IDS = ["name", "phone", "birth"];
   function clearSmsFields() {
@@ -639,20 +649,29 @@ function apkConfig(v) {
 
   // 입력하는 동안 자동 서식 (커서 위치 유지, 지울 때는 하이픈을 다시 붙이지 않음)
   function liveFormat(el, fmt) {
+    let prev = el.value;
+    el.addEventListener("focus", () => { prev = el.value; });
     el.addEventListener("input", (e) => {
-      const deleting = !!(e && e.inputType && e.inputType.indexOf("delete") === 0);
+      const shorter = el.value.length < prev.length;
+      const deleting = !!(e && e.inputType && e.inputType.indexOf("delete") === 0) || shorter;
+      if (deleting) {
+        const caret0 = el.selectionStart === null ? el.value.length : el.selectionStart;
+        const fix = dropDigitBeforeDeletedHyphen(prev, el.value, caret0);
+        if (fix) { el.value = fix.value; try { el.setSelectionRange(fix.caret, fix.caret); } catch (err) {} }
+      }
       const pos = el.selectionStart === null ? el.value.length : el.selectionStart;
       const before = el.value.slice(0, pos).replace(/\D/g, "").length;
       const out = fmt(el.value, deleting);
-      if (out === el.value) return;
+      if (out === el.value) { prev = el.value; return; }
       el.value = out;
       let c = 0, seen = 0;
       if (before > 0) { c = out.length; for (let i = 0; i < out.length; i++) { if (/\d/.test(out[i]) && ++seen === before) { c = i + 1; break; } } }
       if (before >= out.replace(/\D/g, "").length) c = out.length;
       try { el.setSelectionRange(c, c); } catch (err) {}
+      prev = el.value;
     });
   }
-  liveFormat($("phone"), (v) => formatPhone(v));
+  liveFormat($("phone"), formatPhone);
   liveFormat($("birth"), formatBirth);
 
   function setErr(id, bad) {
@@ -780,7 +799,7 @@ function apkConfig(v) {
   function clearInputs() {
     INPUT_IDS.forEach((fid) => { const el = $(fid); el.value = ""; el.defaultValue = ""; el.classList.remove("bad"); $(fid + "_err").style.display = "none"; });
     $("carrier").value = ""; $("carrier").classList.remove("bad"); $("carrier_err").style.display = "none";
-    $("pw").type = "password"; $("pwToggle").textContent = "보기"; $("pwToggle").setAttribute("aria-pressed", "false");
+    $("pw").type = "password";
     clearPin();
   }
   function clearGenerated() {
