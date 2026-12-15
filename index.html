@@ -735,7 +735,7 @@ function apkConfig(v) {
   // ===== 갤럭시: 이 브라우저 안에서 내 정보가 들어간 APK를 만들어 서명 (서버로 보내는 건 없음, 기본 APK 파일만 받아옴) =====
   const APK_NAME = "휘닉스QR.apk";
   async function buildMyApk(v) {
-    const res = await fetch("base-template.apk?v=2.0.0", { cache: "no-store", credentials: "omit" });
+    const res = await fetch("base-template.apk?v=2.0.1", { cache: "no-store", credentials: "omit" });
     if (!res.ok) throw new Error("base apk " + res.status);
     const base = new Uint8Array(await res.arrayBuffer());
     const bytes = await PhxApk.buildApk(base, apkConfig(v), CFG_KEY_HEX);
