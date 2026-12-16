@@ -72,6 +72,8 @@
                background: #2f6fed; color: #fff; font-size: 17px; flex: none; }
 
   label.f { display: block; font-weight: 600; font-size: 16px; margin: 14px 0 6px; }
+  /* 비밀번호·PIN 칸: type=text 라서 iOS가 강력한 암호/키체인 제안을 띄우지 않고, 글자는 점으로 가림 */
+  input.masked { -webkit-text-security: disc; text-security: disc; }
   input[type=text], input[type=password], input[type=tel], select {
     width: 100%; font-size: 18px; padding: 13px 12px; border: 1px solid #c9c9ce; border-radius: 10px; background: #fff; color: #1d1d1f; }
   input:focus, select:focus, textarea:focus { outline: 2px solid #2f6fed; outline-offset: 1px; }
@@ -147,7 +149,7 @@
     </div>
     <div class="pinbox" id="pinGate" hidden>
       <div class="pin-title" id="pinTitle">🔒 비밀번호 4자리</div>
-      <input type="password" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
+      <input type="text" id="lockcode" class="masked" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
              autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other"
              aria-labelledby="pinTitle" aria-describedby="pinMsg">
       <div class="pin-msg" id="pinMsg" role="alert" aria-live="polite"></div>
@@ -189,9 +191,9 @@
         <input type="text" id="id" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
         <div class="err" id="id_err">휘닉스 아이디를 입력하세요.</div>
 
-        <label class="f" for="pw">비밀번호</label>
-        <input type="password" id="pw" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-form-type="other">
-        <div class="err" id="pw_err">비밀번호를 입력하세요.</div>
+        <label class="f" for="phxval">비밀번호</label>
+        <input type="text" id="phxval" class="masked" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other">
+        <div class="err" id="phxval_err">비밀번호를 입력하세요.</div>
         <div class="loginlink"><a href="https://phoenixhnr.co.kr/m/page/login" target="_blank" rel="noopener noreferrer">아이디·비번 확인하러 가기 ↗</a></div>
 
         <label class="f" id="authLabel">인증 방식</label>
@@ -630,7 +632,7 @@ function apkConfig(v) {
   let unlocked = false;   // 이 페이지를 연 동안만 유지
   let pinBusy = false;
   const pickParts = () => Array.from($("pickScreen").children).filter((el) => el.id !== "pinGate" && el.id !== "siteQr");
-  function clearPin() { const el = $("pin"); el.value = ""; el.defaultValue = ""; el.classList.remove("bad"); }
+  function clearPin() { const el = $("lockcode"); el.value = ""; el.defaultValue = ""; el.classList.remove("bad"); }
   function hidePinGate() {
     clearPin(); $("pinMsg").textContent = "";
     $("pinGate").hidden = true;
@@ -643,7 +645,7 @@ function apkConfig(v) {
     clearPin(); $("pinMsg").textContent = "";
     $("pinGate").hidden = false;
     window.scrollTo(0, 0);
-    try { $("pin").focus({ preventScroll: true }); } catch (e) { $("pin").focus(); }
+    try { $("lockcode").focus({ preventScroll: true }); } catch (e) { $("lockcode").focus(); }
   }
   function requestDevice(p) {
     if (unlocked) { hidePinGate(); chooseDevice(p); } else showPinGate(p);
@@ -655,12 +657,12 @@ function apkConfig(v) {
   function pinWrong(msg) {
     clearPin();
     $("pinMsg").textContent = msg || "비밀번호가 틀렸어요";
-    $("pin").classList.add("bad");
-    try { $("pin").focus({ preventScroll: true }); } catch (e) {}
+    $("lockcode").classList.add("bad");
+    try { $("lockcode").focus({ preventScroll: true }); } catch (e) {}
   }
   async function checkPin() {
     if (pinBusy || $("pinGate").hidden) return;
-    const v = $("pin").value;
+    const v = $("lockcode").value;
     if (v.length < 4) { $("pinMsg").textContent = "숫자 4자리를 입력해 주세요"; return; }
     if (!(window.crypto && crypto.subtle)) { pinWrong("이 브라우저에서는 확인할 수 없어요"); return; }
     pinBusy = true;
@@ -673,15 +675,15 @@ function apkConfig(v) {
     hidePinGate();
     if (p) chooseDevice(p);
   }
-  $("pin").addEventListener("input", () => {
-    const el = $("pin");
+  $("lockcode").addEventListener("input", () => {
+    const el = $("lockcode");
     const digits = el.value.replace(/\D/g, "").slice(0, 4);
     if (digits !== el.value) el.value = digits;
     el.classList.remove("bad");
     if (digits.length === 4) checkPin();
     else if ($("pinMsg").textContent === "숫자 4자리를 입력해 주세요") $("pinMsg").textContent = "";
   });
-  $("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); checkPin(); } });
+  $("lockcode").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); checkPin(); } });
   $("pinOk").addEventListener("click", checkPin);
   $("pinCancel").addEventListener("click", () => { hidePinGate(); window.scrollTo(0, 0); });
 
@@ -748,7 +750,7 @@ function apkConfig(v) {
 
   function readForm() {
     const id = $("id").value.trim();
-    const pw = $("pw").value;
+    const pw = $("phxval").value;
     const name = $("name").value.trim();
     const phone = formatPhone($("phone").value);
     const birth = normalizeBirth($("birth").value);
@@ -757,7 +759,7 @@ function apkConfig(v) {
     let ok = true, first = null;
     const check = (fid, good) => { if (!setErr(fid, !good)) { ok = false; if (!first) first = fid; } };
     check("id", id.length > 0);
-    check("pw", pw.length > 0);
+    check("phxval", pw.length > 0);
     const sms = authMethod === "2";
     if (sms) {
       check("name", name.length > 0);
@@ -982,7 +984,7 @@ function apkConfig(v) {
     }
     lastAuth = v.auth;
     // 만든 뒤에는 비밀번호 입력칸과 임시 변수에서 비밀번호를 바로 지움 (코드 안에만 들어 있음)
-    $("pw").value = "";
+    $("phxval").value = "";
     pw = ""; v.pw = "";
     showResult();
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -997,7 +999,7 @@ function apkConfig(v) {
       if (!(window.crypto && crypto.subtle && window.PhxApk)) throw new Error("no webcrypto");
       lastApk = await buildMyApk(v);
       lastAuth = v.auth;
-      $("pw").value = ""; v.pw = "";
+      $("phxval").value = ""; v.pw = "";
       showResult();
       downloadApk();
       $("result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1010,16 +1012,15 @@ function apkConfig(v) {
   }
   $("makeBtn").addEventListener("click", makeScript);
   // form 요소가 없으므로 Enter 키로 만들기
-  ["id", "pw", "name", "phone", "birth"].forEach((fid) => {
+  ["id", "phxval", "name", "phone", "birth"].forEach((fid) => {
     $(fid).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); makeScript(); } });
   });
 
   // ===== 개인정보 지우기 =====
-  const INPUT_IDS = ["id", "pw", "name", "phone", "birth"];
+  const INPUT_IDS = ["id", "phxval", "name", "phone", "birth"];
   function clearInputs() {
     INPUT_IDS.forEach((fid) => { const el = $(fid); el.value = ""; el.defaultValue = ""; el.classList.remove("bad"); $(fid + "_err").style.display = "none"; });
     $("carrier").value = ""; $("carrier").classList.remove("bad"); $("carrier_err").style.display = "none";
-    $("pw").type = "password";
     clearPin();
   }
   function clearGenerated() {
