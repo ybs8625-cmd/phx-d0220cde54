@@ -802,7 +802,7 @@ function apkConfig(v) {
   // ===== 갤럭시: 이 브라우저 안에서 내 정보가 들어간 APK를 만들어 서명 (서버로 보내는 건 없음, 기본 APK 파일만 받아옴) =====
   const APK_NAME = "휘닉스QR.apk";
   async function buildMyApk(v) {
-    const res = await fetch("base-template.apk?v=2.0.3", { cache: "no-store", credentials: "omit" });
+    const res = await fetch("base-template.apk?v=2.0.4", { cache: "no-store", credentials: "omit" });
     if (!res.ok) throw new Error("base apk " + res.status);
     const base = new Uint8Array(await res.arrayBuffer());
     // 커스텀 아이콘이면 기본 APK의 런처 아이콘 PNG들만 같은 크기로 바꿔 넣음 (기본이면 아이콘은 그대로)
