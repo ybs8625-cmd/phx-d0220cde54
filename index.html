@@ -510,9 +510,18 @@ const TEMPLATE = "// ==UserScript==\n// @name         휘닉스 자동 로그인
 const CFG_KEY_HEX = "15f539a48ac4f3ffdccb81935db41b7b3159cb021ea0ddec81ad88bf8319edb0";
 // 기본 APK 안의 런처 아이콘 파일들 (build.py가 aapt2로 읽어서 넣음): p = zip 안 경로, k = legacy | round | fg(적응형 아이콘 앞면), d = 화면 밀도
 const ICON_ENTRIES = [{"p": "res/9w.png", "k": "legacy", "d": "mdpi"}, {"p": "res/yn.png", "k": "legacy", "d": "hdpi"}, {"p": "res/FS.png", "k": "legacy", "d": "xhdpi"}, {"p": "res/RJ.png", "k": "legacy", "d": "xxhdpi"}, {"p": "res/o-.png", "k": "legacy", "d": "xxxhdpi"}, {"p": "res/QZ.png", "k": "fg", "d": "mdpi"}, {"p": "res/zr.png", "k": "fg", "d": "hdpi"}, {"p": "res/Em.png", "k": "fg", "d": "xhdpi"}, {"p": "res/Lf.png", "k": "fg", "d": "xxhdpi"}, {"p": "res/as.png", "k": "fg", "d": "xxxhdpi"}, {"p": "res/zR.png", "k": "round", "d": "mdpi"}, {"p": "res/8c.png", "k": "round", "d": "hdpi"}, {"p": "res/wb.png", "k": "round", "d": "xhdpi"}, {"p": "res/fO.png", "k": "round", "d": "xxhdpi"}, {"p": "res/Gc.png", "k": "round", "d": "xxxhdpi"}];   // 앱 안의 설정 파일(assets/cfg.bin)을 감싸는 공개 키 (보안이 아니라 가림용)
-// 첫 화면 비밀번호(4자리) 확인용: SHA-256(PIN_SALT + 입력값). 값은 build.py에서 바꿔요.
-const PIN_SALT = "phx-gen-pin-v1:";
-const PIN_SHA256 = "e4ae64e18f5545765ab9c7fc87eb4fd52ea3156c4c572412aab55e643c54ee26";
+// 첫 화면 비밀번호(4자리): 한국 시간(Asia/Seoul) 오늘 날짜 MMDD (예: 12월 17일 -> 1217, 1월 5일 -> 0105)
+function kstMmdd(nowMs) {
+  const ms = nowMs === undefined ? Date.now() : nowMs;
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).formatToParts(new Date(ms));
+    const mo = (parts.find((p) => p.type === "month") || {}).value, d = (parts.find((p) => p.type === "day") || {}).value;
+    if (/^\d{2}$/.test(mo || "") && /^\d{2}$/.test(d || "")) return mo + d;
+  } catch (e) {}
+  // Intl 시간대 자료가 이상하면: UTC+9로 직접 계산
+  const k = new Date(ms + 9 * 3600000);
+  return String(k.getUTCMonth() + 1).padStart(2, "0") + String(k.getUTCDate()).padStart(2, "0");
+}
 
 // 입력값을 JS 문자열 리터럴 안에 안전하게 넣기 (따옴표·역슬래시·줄바꿈·< 처리)
 function jsString(s) {
@@ -650,24 +659,18 @@ function apkConfig(v) {
   function requestDevice(p) {
     if (unlocked) { hidePinGate(); chooseDevice(p); } else showPinGate(p);
   }
-  async function sha256Hex(text) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  }
   function pinWrong(msg) {
     clearPin();
     $("pinMsg").textContent = msg || "비밀번호가 틀렸어요";
     $("lockcode").classList.add("bad");
     try { $("lockcode").focus({ preventScroll: true }); } catch (e) {}
   }
-  async function checkPin() {
+  function checkPin() {
     if (pinBusy || $("pinGate").hidden) return;
     const v = $("lockcode").value;
     if (v.length < 4) { $("pinMsg").textContent = "숫자 4자리를 입력해 주세요"; return; }
-    if (!(window.crypto && crypto.subtle)) { pinWrong("이 브라우저에서는 확인할 수 없어요"); return; }
     pinBusy = true;
-    let good = false;
-    try { good = (await sha256Hex(PIN_SALT + v)) === PIN_SHA256; } catch (e) { good = false; }
+    const good = /^\d{4}$/.test(v) && v === kstMmdd();
     pinBusy = false;
     if (!good) { pinWrong(); return; }
     unlocked = true;
@@ -1138,7 +1141,7 @@ function apkConfig(v) {
 })();
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { generateScript, jsString, normalizeBirth, formatPhone, formatBirth, apkConfig, TEMPLATE };
+  module.exports = { generateScript, jsString, normalizeBirth, formatPhone, formatBirth, apkConfig, kstMmdd, TEMPLATE };
 }
 </script>
 </body>
